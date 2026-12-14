@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.1.dtd">
 <suite name="Google Automation Test Suite - Regression Tests" verbose="1" parallel="classes" thread-count="2">
     <parameter name="browser" value="chrome"/>
     
     <listeners>
         <listener class-name="com.automation.framework.listeners.ExtentReportListener"/>
         <listener class-name="com.automation.framework.listeners.AllureListener"/>
+        <listener class-name="com.automation.framework.listeners.RetryListener"/>
     </listeners>
     
     <test name="Regression Tests" preserve-order="false">

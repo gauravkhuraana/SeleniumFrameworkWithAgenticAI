@@ -124,7 +124,9 @@ public abstract class BasePage {
      * @return List of WebElements
      */
     protected List<WebElement> findElements(By locator) {
-        return waitUtils.waitForElementsToBeVisible(locator);
+        // Presence, not visibility: pages commonly contain hidden matches (e.g. lazy or off-screen images),
+        // and requiring every match to be visible made collection/counting methods time out.
+        return waitUtils.waitForElementsToBePresent(locator);
     }
     
     /**

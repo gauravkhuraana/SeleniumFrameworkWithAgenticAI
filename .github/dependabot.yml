@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Keep Maven dependencies and plugins up to date (security + freshness)
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    ignore:
+      # Surefire 3.6+ drops TestNG suite XML support (see pom.xml); stay on 3.5.x
+      - dependency-name: "org.apache.maven.plugins:maven-surefire-plugin"
+        versions: [ ">=3.6.0" ]
+
+  # Keep GitHub Actions up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "ci"

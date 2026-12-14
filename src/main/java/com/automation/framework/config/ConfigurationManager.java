@@ -176,6 +176,15 @@ public class ConfigurationManager {
         return getBooleanProperty("browser.maximize", true);
     }
     
+    /**
+     * Whether to disable the browser sandbox (--no-sandbox).
+     * Defaults to false for security; enable only in trusted, isolated CI containers.
+     * @return true if the browser sandbox should be disabled
+     */
+    public boolean isNoSandbox() {
+        return getBooleanProperty("browser.no.sandbox", false);
+    }
+    
     public int getImplicitWait() {
         return getIntProperty("browser.implicit.wait", 10);
     }
@@ -221,6 +230,28 @@ public class ConfigurationManager {
     
     public String getLambdaTestGridUrl() {
         return getProperty("lambdatest.grid.url");
+    }
+    
+    /**
+     * Get the LambdaTest grid URL with embedded credentials masked,
+     * safe for logging. Example: https://****:****@hub.lambdatest.com/wd/hub
+     * @return masked grid URL
+     */
+    public String getMaskedLambdaTestGridUrl() {
+        return maskCredentialsInUrl(getLambdaTestGridUrl());
+    }
+    
+    /**
+     * Mask any user:password credentials embedded in a URL so they are not
+     * written to logs or reports.
+     * @param url URL that may contain credentials
+     * @return URL with credentials replaced by ****:****
+     */
+    public static String maskCredentialsInUrl(String url) {
+        if (url == null) {
+            return null;
+        }
+        return url.replaceAll("://[^/@]+@", "://****:****@");
     }
     
     // Test Execution Configuration Methods
