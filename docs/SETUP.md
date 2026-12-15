@@ -39,7 +39,7 @@ cd SeleniumFrameworkWithAgenticAI
 # Fast, browser-less unit tests — great for verifying the setup
 mvn test -Dsuite=unit-tests
 
-# Smoke tests against Google (opens a real browser)
+# Smoke tests against the Test Automation Practice Hub (opens a real browser)
 mvn test -Dsmoke
 
 # Headless smoke run

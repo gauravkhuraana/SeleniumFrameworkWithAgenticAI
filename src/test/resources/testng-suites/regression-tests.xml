@@ -11,6 +11,7 @@
     
     <test name="Regression Tests" preserve-order="false">
         <classes>
+            <class name="com.automation.tests.practice.PracticeHubSmokeTests"/>
             <class name="com.automation.tests.google.GoogleHomePageTests"/>
             <class name="com.automation.tests.google.GoogleSearchTests"/>
             <class name="com.automation.tests.google.GoogleBrokenLinksTests"/>

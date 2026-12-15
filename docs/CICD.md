@@ -7,7 +7,8 @@ push / pull request to `main`/`master` and has two jobs:
 
 1. **Build & Unit Tests** — compiles and runs the fast, browser-less suite
    (`-Dsuite=unit-tests`). Uploads Surefire reports.
-2. **UI Smoke Tests** — runs `-Dsmoke` headless on the Ubuntu runner with
+2. **UI Smoke Tests** — runs `-Dsmoke` (the [Test Automation Practice Hub](https://gauravkhurana.com/test-automation-play/)
+   tests; Google blocks automated searches with a CAPTCHA, so it is not used in CI) headless on the Ubuntu runner with
    `-Dbrowser.no.sandbox=true` (the runner is an isolated, trusted container).
    Uploads Allure + Extent + Surefire artifacts.
 

@@ -202,6 +202,15 @@ public class ConfigurationManager {
         return getProperty("app.url", "https://www.google.com");
     }
     
+    /**
+     * URL of the Test Automation Practice Hub, an automation-friendly demo site used by the
+     * smoke suite (unlike Google, it does not block automated browsers with a CAPTCHA).
+     * @return practice hub URL
+     */
+    public String getPracticeHubUrl() {
+        return getProperty("practice.hub.url", "https://gauravkhurana.com/test-automation-play/");
+    }
+    
     public String getApplicationName() {
         return getProperty("app.name", "Modern Selenium TestNG Framework");
     }

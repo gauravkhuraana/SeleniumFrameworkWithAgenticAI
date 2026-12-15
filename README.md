@@ -134,6 +134,8 @@ mvn clean test -Dall
 ```
 
 #### Run Smoke Tests
+Smoke tests run against the [Test Automation Practice Hub](https://gauravkhurana.com/test-automation-play/),
+a site built for practising automation (Google blocks automated searches with a CAPTCHA).
 ```bash
 mvn clean test -Dsmoke
 ```

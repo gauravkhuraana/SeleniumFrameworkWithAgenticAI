@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.1.dtd">
-<suite name="Google Automation Test Suite - Smoke Tests" verbose="1">
+<suite name="Automation Test Suite - Smoke Tests" verbose="1">
     <parameter name="browser" value="chrome"/>
     
     <listeners>
@@ -10,19 +10,10 @@
     </listeners>
     
     <test name="Smoke Tests" preserve-order="true">
+        <!-- Smoke runs against the Test Automation Practice Hub: Google blocks automated
+             searches with a CAPTCHA, so Google tests live in the regression/all suites only. -->
         <classes>
-            <class name="com.automation.tests.google.GoogleHomePageTests">
-                <methods>
-                    <include name="testGoogleLogoIsDisplayed"/>
-                    <include name="testSearchBoxIsDisplayed"/>
-                    <include name="testImageCountGreaterThanOne"/>
-                </methods>
-            </class>
-            <class name="com.automation.tests.google.GoogleSearchTests">
-                <methods>
-                    <include name="testSearchSeleniumWebDriver"/>
-                </methods>
-            </class>
+            <class name="com.automation.tests.practice.PracticeHubSmokeTests"/>
         </classes>
     </test>
 </suite>

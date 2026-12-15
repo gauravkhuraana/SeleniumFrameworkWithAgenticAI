@@ -48,6 +48,9 @@ versions.
   browser name.
 - **`BasePage.findElements` waits for presence, not visibility**, so counting or collecting
   elements no longer times out when some matches are hidden.
+- **Smoke suite now targets the [Test Automation Practice Hub](https://gauravkhurana.com/test-automation-play/)**
+  (`PracticeHubSmokeTests`, URL in `practice.hub.url`). Google answers automated searches with a
+  reCAPTCHA, so the Google tests stay in the regression/all suites as examples but are not run in CI.
 - **Maven Wrapper:** use `./mvnw` (or `mvnw.cmd` on Windows); no local Maven install needed.
 - **Enforcer** fails the build on JDK < 17, Maven < 3.8, or if Log4j 1.x,
   `slf4j-log4j12` or `webdrivermanager` sneak back in.

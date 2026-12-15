@@ -9,6 +9,12 @@
         <listener class-name="com.automation.framework.listeners.RetryListener"/>
     </listeners>
     
+    <test name="Practice Hub Tests" preserve-order="false">
+        <classes>
+            <class name="com.automation.tests.practice.PracticeHubSmokeTests"/>
+        </classes>
+    </test>
+    
     <test name="Google Homepage Tests" preserve-order="false">
         <classes>
             <class name="com.automation.tests.google.GoogleHomePageTests"/>
