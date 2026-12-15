@@ -91,6 +91,25 @@ public class WaitUtils {
     }
     
     /**
+     * Wait until at least one element matching the locator is present in the DOM.
+     * Unlike {@link #waitForElementsToBeVisible(By)}, hidden matches do not cause a timeout,
+     * which makes this the right wait for counting or collecting elements.
+     * @param locator Element locator
+     * @return List of present WebElements (visible or not)
+     */
+    public List<WebElement> waitForElementsToBePresent(By locator) {
+        logger.debug("Waiting for elements to be present: {}", locator);
+        try {
+            List<WebElement> elements = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
+            logger.debug("Elements present. Count: {}, Locator: {}", elements.size(), locator);
+            return elements;
+        } catch (TimeoutException e) {
+            logger.error("Timeout waiting for elements to be present: {}", locator, e);
+            throw new TimeoutException("Elements not present within timeout: " + locator, e);
+        }
+    }
+    
+    /**
      * Wait for element to be clickable
      * @param locator Element locator
      * @return WebElement when clickable

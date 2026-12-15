@@ -2,6 +2,7 @@ package com.automation.framework.listeners;
 
 import com.automation.framework.driver.WebDriverManager;
 import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
 import io.qameta.allure.Attachment;
 import io.qameta.allure.listener.TestLifecycleListener;
 import io.qameta.allure.model.Status;
@@ -304,7 +305,7 @@ public class AllureListener implements ITestListener, TestLifecycleListener {
      * Static method to attach byte array to Allure
      */
     public static void attachBytes(String name, byte[] bytes, String type) {
-        Allure.addAttachment(name, type, new ByteArrayInputStream(bytes), "");
+        Allure.attachment(name, type, new ByteArrayInputStream(bytes), AttachmentOptions.empty());
         logger.debug("Byte array attachment '{}' added to Allure report", name);
     }
     
@@ -313,7 +314,7 @@ public class AllureListener implements ITestListener, TestLifecycleListener {
      */
     public static void attachFile(String name, String filePath) {
         try {
-            Allure.addAttachment(name, new ByteArrayInputStream(java.nio.file.Files.readAllBytes(
+            Allure.attachment(name, new ByteArrayInputStream(java.nio.file.Files.readAllBytes(
                 java.nio.file.Paths.get(filePath))));
             logger.debug("File attachment '{}' added to Allure report: {}", name, filePath);
         } catch (Exception e) {

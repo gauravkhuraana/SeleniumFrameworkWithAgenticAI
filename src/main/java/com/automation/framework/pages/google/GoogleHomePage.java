@@ -42,7 +42,8 @@ public class GoogleHomePage extends BasePage {
     @FindBy(linkText = "Images")
     private WebElement imagesLink;
     
-    @FindBy(css = "img[alt='Google']")
+    // Google renders its logo as an inline SVG today; the img form is kept as a fallback (e.g. doodles).
+    @FindBy(css = LOGO_CSS)
     private WebElement googleLogo;
     
     @FindBy(css = "div.FPdoLc.lJ9FBc input[name='btnI']")
@@ -52,6 +53,8 @@ public class GoogleHomePage extends BasePage {
     private WebElement googleSearchButtonVisible;
     
     // Additional locators using By
+    private static final String LOGO_CSS = "svg[aria-label='Google'], img[alt='Google']";
+    private final By logoLocator = By.cssSelector(LOGO_CSS);
     private final By searchSuggestionsLocator = By.cssSelector("ul[role='listbox'] li");
     private final By footerLinksLocator = By.cssSelector("div#fsl a");
     private final By allImagesLocator = By.cssSelector("img");
@@ -86,7 +89,7 @@ public class GoogleHomePage extends BasePage {
     public boolean isPageLoaded() {
         try {
             waitUtils.waitForElementToBeVisible(By.name("q"), 10);
-            waitUtils.waitForElementToBeVisible(By.cssSelector("img[alt='Google']"), 10);
+            waitUtils.waitForElementToBeVisible(logoLocator, 10);
             logger.info("Google homepage is loaded successfully");
             return true;
         } catch (Exception e) {
@@ -313,7 +316,7 @@ public class GoogleHomePage extends BasePage {
      * @return true if logo is displayed
      */
     public boolean isGoogleLogoDisplayed() {
-        boolean displayed = isDisplayed(By.cssSelector("img[alt='Google']"));
+        boolean displayed = isDisplayed(logoLocator);
         logger.debug("Google logo displayed: {}", displayed);
         return displayed;
     }

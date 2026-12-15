@@ -8,48 +8,71 @@
 
     <groupId>com.automation</groupId>
     <artifactId>selenium-testng-framework</artifactId>
-    <version>1.0.0</version>
+    <version>2.0.0</version>
     <packaging>jar</packaging>
 
     <name>Modern Selenium TestNG Framework</name>
-    <description>A scalable and modular test automation framework using Selenium WebDriver and TestNG</description>
+    <description>A scalable, secure and modular test automation framework using Selenium WebDriver and TestNG</description>
 
     <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <!-- Build configuration -->
+        <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        
-        <!-- Dependencies Versions -->
-        <selenium.version>4.26.0</selenium.version>
-        <testng.version>7.8.0</testng.version>
-        <webdrivermanager.version>5.6.2</webdrivermanager.version>
-        <extentreports.version>5.1.1</extentreports.version>
-        <allure.version>2.24.0</allure.version>
-        <log4j.version>2.21.1</log4j.version>
-        <slf4j.version>2.0.9</slf4j.version>
-        <jackson.version>2.16.0</jackson.version>
-        <commons.io.version>2.15.0</commons.io.version>
-        <maven.surefire.version>3.2.2</maven.surefire.version>
-        <maven.compiler.version>3.11.0</maven.compiler.version>
-        <allure.maven.version>2.12.0</allure.maven.version>
-        
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- Dependency Versions -->
+        <selenium.version>4.55.0</selenium.version>
+        <testng.version>7.12.0</testng.version>
+        <extentreports.version>5.1.2</extentreports.version>
+        <allure.version>3.2.0</allure.version>
+        <log4j.version>2.26.1</log4j.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <jackson.version>2.23.1</jackson.version>
+        <commons.io.version>2.22.0</commons.io.version>
+        <assertj.version>3.27.7</assertj.version>
+        <aspectj.version>1.9.27</aspectj.version>
+
+        <!-- Plugin Versions -->
+        <!-- Pinned to 3.5.x: Surefire 3.6+ runs TestNG on the JUnit Platform and no longer
+             reads TestNG suite XML files, which this framework uses for suites, listeners and parallelism. -->
+        <maven.surefire.version>3.5.6</maven.surefire.version>
+        <maven.compiler.version>3.16.0</maven.compiler.version>
+        <allure.maven.version>3.2.0</allure.maven.version>
+        <owasp.dependency.check.version>13.1.0</owasp.dependency.check.version>
+        <versions.plugin.version>2.26.0</versions.plugin.version>
+        <maven.enforcer.version>3.7.0</maven.enforcer.version>
+        <allure.commandline.version>2.46.2</allure.commandline.version>
+
         <!-- Default suite property -->
         <suite>smoke-tests</suite>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Centralised Selenium version management -->
+            <dependency>
+                <groupId>org.seleniumhq.selenium</groupId>
+                <artifactId>selenium-bom</artifactId>
+                <version>${selenium.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Centralised Jackson version management -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
-        <!-- Selenium WebDriver -->
+        <!-- Selenium WebDriver (drivers resolved automatically by built-in Selenium Manager) -->
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
-            <version>${selenium.version}</version>
-        </dependency>
-
-        <!-- WebDriverManager for automatic driver management -->
-        <dependency>
-            <groupId>io.github.bonigarcia</groupId>
-            <artifactId>webdrivermanager</artifactId>
-            <version>${webdrivermanager.version}</version>
         </dependency>
 
         <!-- TestNG -->
@@ -73,7 +96,7 @@
             <version>${allure.version}</version>
         </dependency>
 
-        <!-- Logging Dependencies -->
+        <!-- Logging: Log4j2 implementation -->
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-core</artifactId>
@@ -86,17 +109,24 @@
             <version>${log4j.version}</version>
         </dependency>
 
+        <!-- SLF4J 2.x API -->
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-log4j12</artifactId>
+            <artifactId>slf4j-api</artifactId>
             <version>${slf4j.version}</version>
+        </dependency>
+
+        <!-- SLF4J -> Log4j2 binding (replaces insecure slf4j-log4j12 / Log4j 1.x) -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+            <version>${log4j.version}</version>
         </dependency>
 
         <!-- JSON Processing -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
         </dependency>
 
         <!-- Commons IO -->
@@ -110,20 +140,52 @@
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
-            <version>3.24.2</version>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <!-- Enforcer: fail fast on unsupported Java/Maven versions and banned (EOL/insecure) libraries -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven.enforcer.version}</version>
+                <executions>
+                    <execution>
+                        <id>enforce-build-environment</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[17,)</version>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>[3.8.0,)</version>
+                                </requireMavenVersion>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>log4j:log4j</exclude>
+                                        <exclude>org.slf4j:slf4j-log4j12</exclude>
+                                        <exclude>io.github.bonigarcia:webdrivermanager</exclude>
+                                    </excludes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- Maven Compiler Plugin -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven.compiler.version}</version>
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
 
@@ -137,20 +199,17 @@
                         <suiteXmlFile>src/test/resources/testng-suites/${suite}.xml</suiteXmlFile>
                     </suiteXmlFiles>
                     <argLine>
-                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/1.9.20.1/aspectjweaver-1.9.20.1.jar"
+                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
                     </argLine>
-                    <systemProperties>
-                        <property>
-                            <name>allure.results.directory</name>
-                            <value>${project.build.directory}/allure-results</value>
-                        </property>
-                    </systemProperties>
+                    <systemPropertyVariables>
+                        <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                    </systemPropertyVariables>
                 </configuration>
                 <dependencies>
                     <dependency>
                         <groupId>org.aspectj</groupId>
                         <artifactId>aspectjweaver</artifactId>
-                        <version>1.9.20.1</version>
+                        <version>${aspectj.version}</version>
                     </dependency>
                 </dependencies>
             </plugin>
@@ -161,8 +220,15 @@
                 <artifactId>allure-maven</artifactId>
                 <version>${allure.maven.version}</version>
                 <configuration>
-                    <reportVersion>2.24.0</reportVersion>
+                    <reportVersion>${allure.commandline.version}</reportVersion>
                 </configuration>
+            </plugin>
+
+            <!-- Versions plugin: check for newer dependency/plugin releases -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>${versions.plugin.version}</version>
             </plugin>
         </plugins>
     </build>
@@ -198,6 +264,45 @@
             <properties>
                 <suite>parallel-tests</suite>
             </properties>
+        </profile>
+
+        <!-- Profile for running only fast, browser-less unit tests -->
+        <profile>
+            <id>unit</id>
+            <properties>
+                <suite>unit-tests</suite>
+            </properties>
+        </profile>
+
+        <!-- Security profile: OWASP dependency vulnerability scan.
+             Run with: mvn verify -Psecurity -->
+        <profile>
+            <id>security</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>${owasp.dependency.check.version}</version>
+                        <configuration>
+                            <!-- Fail the build on High/Critical CVEs (CVSS >= 7) -->
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                            <formats>
+                                <format>HTML</format>
+                                <format>JSON</format>
+                            </formats>
+                            <outputDirectory>${project.build.directory}/security-reports</outputDirectory>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 </project>

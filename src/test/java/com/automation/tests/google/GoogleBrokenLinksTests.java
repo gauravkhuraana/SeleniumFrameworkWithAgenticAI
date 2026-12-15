@@ -10,8 +10,11 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -221,26 +224,26 @@ public class GoogleBrokenLinksTests extends BaseTest {
      * @return HTTP response code
      * @throws IOException if connection fails
      */
-    @SuppressWarnings("deprecation")
+    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
     private int getResponseCode(String urlString) throws IOException {
-        URL url = new URL(urlString);
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        
-        // Set connection properties
-        connection.setRequestMethod("HEAD");
-        connection.setConnectTimeout(5000); // 5 seconds
-        connection.setReadTimeout(5000); // 5 seconds
-        connection.setInstanceFollowRedirects(true);
-        
-        // Set user agent to avoid blocking
-        connection.setRequestProperty("User-Agent", 
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-        
+        HttpRequest request = HttpRequest.newBuilder(URI.create(urlString))
+                .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                .timeout(Duration.ofSeconds(5))
+                // Set user agent to avoid blocking
+                .header("User-Agent",
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+                .build();
         try {
-            connection.connect();
-            return connection.getResponseCode();
-        } finally {
-            connection.disconnect();
+            return HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while checking " + urlString, e);
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Invalid URL: " + urlString, e);
         }
     }
 }

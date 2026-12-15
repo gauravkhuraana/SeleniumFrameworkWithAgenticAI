@@ -224,7 +224,7 @@ public abstract class BaseTest {
         
         if (config.isLambdaTestEnabled()) {
             logger.info("LambdaTest Username: {}", config.getLambdaTestUsername());
-            logger.info("LambdaTest Grid URL: {}", config.getLambdaTestGridUrl());
+            logger.info("LambdaTest Grid URL: {}", config.getMaskedLambdaTestGridUrl());
         }
     }
     

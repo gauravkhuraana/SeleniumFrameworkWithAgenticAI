@@ -1,6 +1,8 @@
 # Modern Selenium TestNG Framework
 
-A comprehensive, scalable, and modular test automation framework built with Java 11+, Selenium WebDriver, and TestNG. This framework follows the Page Object Model (POM) design pattern and supports cross-browser testing with parallel execution capabilities.
+A comprehensive, scalable, secure and modular test automation framework built with Java 17+, Selenium WebDriver, and TestNG. This framework follows the Page Object Model (POM) design pattern and supports cross-browser testing with parallel execution capabilities.
+
+> 📖 **Detailed documentation lives in the [`docs/`](docs/README.md) folder.** This README is the quick start; each section links to an in-depth guide.
 
 ## 🎥 Watch the Framework in Action
 [![Selenium Framework Demo](https://img.youtube.com/vi/YUOrGS7rDDU/maxresdefault.jpg)](https://www.youtube.com/watch?v=YUOrGS7rDDU)
@@ -8,26 +10,51 @@ A comprehensive, scalable, and modular test automation framework built with Java
 ## 🚀 Features
 
 - **Cross-Browser Support**: Chrome, Firefox, Edge
+- **Automatic Driver Management**: Drivers resolved by built-in Selenium Manager (no third-party driver tool)
 - **Page Object Model (POM)**: Clean separation of test logic and page elements
 - **Parallel Execution**: Local and remote test execution support
 - **Multiple Reporting**: ExtentReports and Allure integration
-- **Cloud Testing**: LambdaTest platform support
+- **Cloud Testing**: LambdaTest platform support (credentials masked in logs)
 - **Comprehensive Logging**: Log4j2 with configurable levels
 - **Test Data Management**: JSON-based test data with utility classes
 - **Screenshot Capture**: Automatic screenshots on test failures
-- **CI/CD Ready**: Maven-based build with configurable profiles
+- **Automatic Retries**: Configurable retry of flaky tests via `RetryAnalyzer`
+- **Browser-less Unit Tests**: Fast logic tests that run in CI without a browser
+- **Security Tooling**: Dependabot updates + optional local OWASP Dependency-Check profile
+- **CI/CD Ready**: GitHub Actions workflow and Maven-based build with profiles
+
+## 📚 Documentation
+
+| Guide | Description |
+|-------|-------------|
+| [Setup & Installation](docs/SETUP.md) | Prerequisites and first run |
+| [Architecture](docs/ARCHITECTURE.md) | Components, layers, design patterns |
+| [Configuration](docs/CONFIGURATION.md) | Every property and override rules |
+| [Writing Tests](docs/WRITING_TESTS.md) | Page objects, tests, data, waits, retries |
+| [Reporting](docs/REPORTING.md) | ExtentReports, Allure, screenshots, logs |
+| [CI/CD](docs/CICD.md) | GitHub Actions, Jenkins, Dependabot |
+| [Security](docs/SECURITY.md) | Hardening and dependency scanning |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common issues and fixes |
+| [Migration v1 → v2](docs/MIGRATION.md) | What changed in the 2.0 upgrade |
 
 ## 📋 Prerequisites
 
-- Java 11 or higher
-- Maven 3.6 or higher
+- Java 17 or higher (LTS)
+- Maven 3.8 or higher, or just use the bundled Maven Wrapper (`./mvnw` / `mvnw.cmd`)
 - Chrome/Firefox/Edge browser installed
 - Git (for version control)
+
+> Browser drivers are downloaded automatically by Selenium Manager — no manual
+> driver setup required. See [Setup](docs/SETUP.md).
 
 ## 🛠️ Framework Structure
 
 ```
 selenium-testng-framework/
+├── .github/
+│   ├── workflows/ci.yml            # CI pipeline (build, unit + smoke tests)
+│   └── dependabot.yml              # Automated dependency updates
+├── docs/                           # Detailed documentation (linked from README)
 ├── src/
 │   ├── main/
 │   │   ├── java/
@@ -35,7 +62,7 @@ selenium-testng-framework/
 │   │   │       ├── base/           # Base test classes
 │   │   │       ├── config/         # Configuration management
 │   │   │       ├── driver/         # WebDriver management
-│   │   │       ├── listeners/      # TestNG listeners
+│   │   │       ├── listeners/      # TestNG listeners (Extent, Allure, Retry)
 │   │   │       ├── pages/          # Page Object Model classes
 │   │   │       └── utils/          # Utility classes
 │   │   └── resources/
@@ -43,14 +70,15 @@ selenium-testng-framework/
 │   │       └── log4j2.xml          # Logging configuration
 │   └── test/
 │       ├── java/
-│       │   └── com/automation/tests/   # Test classes
+│       │   └── com/automation/tests/   # Test classes (google/, unit/)
 │       └── resources/
 │           ├── testdata/           # Test data files
 │           └── testng-suites/      # TestNG suite files
 ├── test-output/                    # Test reports and screenshots
-├── logs/                          # Application logs
-├── pom.xml                        # Maven configuration
-└── README.md                      # This file
+├── logs/                           # Application logs
+├── pom.xml                         # Maven configuration
+├── LICENSE                         # MIT license
+└── README.md                       # This file
 ```
 
 ## ⚙️ Configuration
@@ -95,12 +123,19 @@ Supported browsers:
 
 ### Local Execution
 
+#### Run Unit Tests (fast, no browser)
+```bash
+mvn clean test -Dsuite=unit-tests
+```
+
 #### Run All Tests
 ```bash
 mvn clean test -Dall
 ```
 
 #### Run Smoke Tests
+Smoke tests run against the [Test Automation Practice Hub](https://gauravkhurana.com/test-automation-play/),
+a site built for practising automation (Google blocks automated searches with a CAPTCHA).
 ```bash
 mvn clean test -Dsmoke
 ```
@@ -259,7 +294,29 @@ mvn clean test -Dall -Dbrowser.headless=false
 mvn clean test -Dtest=GoogleHomePageTests#testGoogleLogoIsDisplayed
 ```
 
+## 🔒 Security
+
+Security is a first-class concern. Highlights (full details in [docs/SECURITY.md](docs/SECURITY.md)):
+
+- Logging uses **Log4j2** via `log4j-slf4j2-impl` (the insecure, EOL `slf4j-log4j12` / Log4j 1.x binding was removed).
+- Cloud **credentials are masked** in logs and never committed (read from environment variables).
+- The Chrome/Edge **sandbox stays enabled** by default; `--no-sandbox` is opt-in via `browser.no.sandbox` for isolated CI only.
+- Optionally run a local **OWASP dependency vulnerability scan** (not part of CI):
+  ```bash
+  mvn verify -Psecurity        # fails on CVSS >= 7
+  ```
+- Check for newer (patched) library versions:
+  ```bash
+  mvn versions:display-dependency-updates
+  ```
+- **Dependabot** opens weekly update PRs (`.github/dependabot.yml`).
+
 ## 🚀 CI/CD Integration
+
+A ready-to-use GitHub Actions pipeline is included at
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) (build + unit tests, headless
+and headless smoke tests). See [docs/CICD.md](docs/CICD.md) for the
+Jenkins pipeline and runner tips.
 
 ### GitHub Actions Example
 ```yaml
@@ -269,18 +326,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - name: Set up JDK 11
-        uses: actions/setup-java@v2
+      - uses: actions/checkout@v7
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
         with:
-          java-version: '11'
-          distribution: 'adopt'
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
       - name: Run tests
-        run: mvn clean test -Dsmoke -Dbrowser.headless=true
+        run: mvn clean test -Dsmoke -Dbrowser.headless=true -Dbrowser.no.sandbox=true
       - name: Generate Allure Report
         run: mvn allure:report
       - name: Upload reports
-        uses: actions/upload-artifact@v2
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports
           path: target/site/allure-maven-plugin/
@@ -351,6 +410,15 @@ For questions and support:
 
 ## 🔄 Version History
 
+- **v2.0.0** - Upgrade, security & enterprise-readiness release
+  - Java 17+ (tested on 17 and 21), Selenium 4.55, TestNG 7.12, Allure 3.2, Jackson 2.23, Log4j2 2.26, etc.
+  - Maven Wrapper (`./mvnw`), Maven Enforcer rules, Surefire pinned to 3.5.x for TestNG suite XML support
+  - Grid runs send full browser options; logo locator updated for Google's SVG logo
+  - Security: removed EOL `slf4j-log4j12`/Log4j 1.x; masked cloud credentials; opt-in `--no-sandbox`
+  - Built-in Selenium Manager (removed third-party `webdrivermanager`)
+  - Automatic test retries (`RetryAnalyzer`), browser-less unit tests
+  - Dependabot, GitHub Actions CI, optional OWASP Dependency-Check profile, MIT LICENSE
+  - Full documentation set under [`docs/`](docs/README.md)
 - **v1.0.0** - Initial release with core framework features
   - Cross-browser support (Chrome, Firefox, Edge)
   - Page Object Model implementation

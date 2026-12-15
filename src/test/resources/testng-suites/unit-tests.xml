@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.1.dtd">
+<suite name="Framework Unit Tests" verbose="1">
+
+    <listeners>
+        <listener class-name="com.automation.framework.listeners.AllureListener"/>
+    </listeners>
+
+    <test name="Browser-less Unit Tests" preserve-order="false">
+        <classes>
+            <class name="com.automation.tests.unit.ConfigurationManagerTest"/>
+            <class name="com.automation.tests.unit.TestDataUtilsTest"/>
+            <class name="com.automation.tests.unit.WebDriverFactoryTest"/>
+        </classes>
+    </test>
+</suite>
