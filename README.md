@@ -20,7 +20,7 @@ A comprehensive, scalable, secure and modular test automation framework built wi
 - **Screenshot Capture**: Automatic screenshots on test failures
 - **Automatic Retries**: Configurable retry of flaky tests via `RetryAnalyzer`
 - **Browser-less Unit Tests**: Fast logic tests that run in CI without a browser
-- **Security Tooling**: OWASP Dependency-Check profile + Dependabot
+- **Security Tooling**: Dependabot updates + optional local OWASP Dependency-Check profile
 - **CI/CD Ready**: GitHub Actions workflow and Maven-based build with profiles
 
 ## 📚 Documentation
@@ -52,7 +52,7 @@ A comprehensive, scalable, secure and modular test automation framework built wi
 ```
 selenium-testng-framework/
 ├── .github/
-│   ├── workflows/ci.yml            # CI pipeline (build, tests, security scan)
+│   ├── workflows/ci.yml            # CI pipeline (build, unit + smoke tests)
 │   └── dependabot.yml              # Automated dependency updates
 ├── docs/                           # Detailed documentation (linked from README)
 ├── src/
@@ -299,9 +299,9 @@ Security is a first-class concern. Highlights (full details in [docs/SECURITY.md
 - Logging uses **Log4j2** via `log4j-slf4j2-impl` (the insecure, EOL `slf4j-log4j12` / Log4j 1.x binding was removed).
 - Cloud **credentials are masked** in logs and never committed (read from environment variables).
 - The Chrome/Edge **sandbox stays enabled** by default; `--no-sandbox` is opt-in via `browser.no.sandbox` for isolated CI only.
-- Run an **OWASP dependency vulnerability scan**:
+- Optionally run a local **OWASP dependency vulnerability scan** (not part of CI):
   ```bash
-  mvn verify -Psecurity        # fails the build on CVSS >= 7
+  mvn verify -Psecurity        # fails on CVSS >= 7
   ```
 - Check for newer (patched) library versions:
   ```bash
@@ -313,7 +313,7 @@ Security is a first-class concern. Highlights (full details in [docs/SECURITY.md
 
 A ready-to-use GitHub Actions pipeline is included at
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (build + unit tests, headless
-smoke tests, and an OWASP dependency scan). See [docs/CICD.md](docs/CICD.md) for the
+and headless smoke tests). See [docs/CICD.md](docs/CICD.md) for the
 Jenkins pipeline and runner tips.
 
 ### GitHub Actions Example
@@ -415,7 +415,7 @@ For questions and support:
   - Security: removed EOL `slf4j-log4j12`/Log4j 1.x; masked cloud credentials; opt-in `--no-sandbox`
   - Built-in Selenium Manager (removed third-party `webdrivermanager`)
   - Automatic test retries (`RetryAnalyzer`), browser-less unit tests
-  - OWASP Dependency-Check profile, Dependabot, GitHub Actions CI, MIT LICENSE
+  - Dependabot, GitHub Actions CI, optional OWASP Dependency-Check profile, MIT LICENSE
   - Full documentation set under [`docs/`](docs/README.md)
 - **v1.0.0** - Initial release with core framework features
   - Cross-browser support (Chrome, Firefox, Edge)

@@ -60,7 +60,7 @@ versions.
   grid URLs are masked in logs.
 - **Browser-less unit tests** — `com.automation.tests.unit.*`, run via
   `-Dsuite=unit-tests` (`unit-tests.xml`).
-- **Security profile** — `mvn verify -Psecurity` runs OWASP Dependency-Check.
+- **Security profile** — optional local scan: `mvn verify -Psecurity` runs OWASP Dependency-Check (not part of CI).
 - **`versions-maven-plugin`** — `mvn versions:display-dependency-updates`.
 - **CI/CD** — `.github/workflows/ci.yml` and `.github/dependabot.yml`.
 - **LICENSE** — MIT license file added (previously only referenced).
@@ -71,4 +71,4 @@ versions.
 2. `mvn clean test -Dsuite=unit-tests` to verify the toolchain.
 3. In CI, add `-Dbrowser.no.sandbox=true` to headless browser runs.
 4. Remove any leftover `io.github.bonigarcia` imports in custom code.
-5. (Optional) Add an `NVD_API_KEY` secret and run `mvn verify -Psecurity`.
+5. (Optional) Run a local vulnerability scan with `mvn verify -Psecurity -DnvdApiKey=<key>`.

@@ -39,7 +39,11 @@ mvn test -Dsmoke -Dbrowser.headless=true -Dbrowser.no.sandbox=true
 
 ## Dependency vulnerability scanning
 
-The `security` Maven profile runs the **OWASP Dependency-Check** plugin and fails
+Day to day, **Dependabot** (plus GitHub's Dependabot alerts, enabled under
+Settings → Code security) flags vulnerable dependencies and opens fix PRs. CI does not
+run a separate scan.
+
+For an on-demand, local scan, the optional `security` Maven profile runs the **OWASP Dependency-Check** plugin and fails
 the build on any dependency with a CVSS score ≥ 7 (High/Critical):
 
 ```bash
@@ -48,7 +52,8 @@ mvn verify -Psecurity -DskipTests     # scan only
 ```
 
 Reports are written to `target/security-reports/`. Provide an NVD API key for
-faster scans: `-DnvdApiKey=<key>` (or the `NVD_API_KEY` CI secret).
+faster scans: `-DnvdApiKey=<key>` (free from
+<https://nvd.nist.gov/developers/request-an-api-key>).
 
 Check for newer (potentially patched) versions at any time:
 

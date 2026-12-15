@@ -3,16 +3,16 @@
 ## GitHub Actions (included)
 
 The pipeline [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every
-push / pull request to `main`/`master` and has three jobs:
+push / pull request to `main`/`master` and has two jobs:
 
 1. **Build & Unit Tests** — compiles and runs the fast, browser-less suite
    (`-Dsuite=unit-tests`). Uploads Surefire reports.
 2. **UI Smoke Tests** — runs `-Dsmoke` headless on the Ubuntu runner with
    `-Dbrowser.no.sandbox=true` (the runner is an isolated, trusted container).
    Uploads Allure + Extent + Surefire artifacts.
-3. **OWASP Dependency Check** — runs `mvn verify -Psecurity`. Set an
-   **`NVD_API_KEY`** repository secret for faster, rate-limit-free scans
-   (get one free at <https://nvd.nist.gov/developers/request-an-api-key>).
+
+Vulnerable dependencies are tracked by **Dependabot** rather than a CI scan. An optional
+OWASP scan can still be run locally (see [Security](SECURITY.md)).
 
 All actions are pinned to current major versions (`checkout@v7`,
 `setup-java@v6`, `upload-artifact@v7`), Maven dependencies are cached, the build uses
@@ -38,7 +38,6 @@ pipeline {
             when { branch 'main' }
             steps { sh 'mvn -B test -Dregression -Dbrowser.headless=true -Dbrowser.no.sandbox=true' }
         }
-        stage('Security Scan') { steps { sh 'mvn -B verify -Psecurity -DskipTests' } }
         stage('Reports') {
             steps {
                 sh 'mvn allure:report'

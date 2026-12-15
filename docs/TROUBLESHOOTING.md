@@ -58,10 +58,10 @@ needed. For a standalone CLI, install Allure separately.
 Ensure the run completed (`onFinish` flushes the report). Check
 `test-output/extent-reports/` for the timestamped file.
 
-## Security scan
+## Security scan (optional, local only)
 
 **OWASP dependency-check is very slow the first time**
-It downloads the NVD database. Subsequent runs are cached. Add an `NVD_API_KEY`
+It downloads the NVD database. Subsequent runs are cached. Add a free NVD API key
 (`-DnvdApiKey=...`) to avoid rate limiting.
 
 Still stuck? Check `logs/automation.log` and `logs/error.log`, then open an issue

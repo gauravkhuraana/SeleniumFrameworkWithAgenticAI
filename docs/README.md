@@ -19,5 +19,5 @@ are referenced from the [root README](../README.md).
 
 - Run unit tests (no browser): `mvn test -Dsuite=unit-tests`
 - Run smoke tests: `mvn test -Dsmoke`
-- Security scan: `mvn verify -Psecurity`
+- Optional local security scan: `mvn verify -Psecurity`
 - Check for newer dependencies: `mvn versions:display-dependency-updates`

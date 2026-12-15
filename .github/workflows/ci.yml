@@ -77,30 +77,3 @@ jobs:
             target/surefire-reports/
             target/allure-results/
             test-output/
-
-  dependency-security-scan:
-    name: OWASP Dependency Check
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: maven
-
-      - name: Run OWASP dependency-check
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: ./mvnw -B verify -Psecurity -DskipTests -DnvdApiKey="$NVD_API_KEY"
-
-      - name: Upload security report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: dependency-check-report
-          path: target/security-reports/
