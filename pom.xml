@@ -40,7 +40,7 @@
         <allure.maven.version>3.2.0</allure.maven.version>
         <owasp.dependency.check.version>13.1.0</owasp.dependency.check.version>
         <versions.plugin.version>2.26.0</versions.plugin.version>
-        <maven.enforcer.version>3.7.0</maven.enforcer.version>
+        <maven.enforcer.version>3.8.0</maven.enforcer.version>
         <allure.commandline.version>2.46.2</allure.commandline.version>
 
         <!-- Default suite property -->
